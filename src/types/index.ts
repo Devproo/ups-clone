@@ -13,3 +13,10 @@ export type Shipment = {
   expectedDelivery: string;
   events: ShipmentEvent[];
 };
+
+export type RootStackParamList = {
+  Home: undefined;
+  Tracking: undefined;
+  ShipmentDetails: { shipment: Shipment };
+  Map: { latitude: number; longitude: number };
+};
