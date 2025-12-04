@@ -8,26 +8,24 @@ import {
   ActivityIndicator,
 } from "react-native";
 import TrackingInput from "../components/TrackingInput";
-
-import { Shipment } from "../types";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import BarcodeScanner from "../components/BarcodeScanner";
 import { registerForPushNotificationsAsync } from "../api/notifications";
 import { fetchShipment } from "../api/tracking";
 import { saveFavoriteShipment } from "../api/favorites";
+import { Shipment } from "../types";
 
-type RootStackParamList = {
-  Tracking: undefined;
-  ShipmentDetails: { shipment: Shipment };
+type TrackingScreenProps = {
+  trackingNumber?: string;
+  onShipmentFound?: (shipment: Shipment) => void;
 };
 
-type Props = NativeStackScreenProps<RootStackParamList, "Tracking">;
-
-export default function TrackingScreen({ navigation }: Props) {
+export default function TrackingScreen({
+  trackingNumber,
+  onShipmentFound,
+}: TrackingScreenProps) {
   const [loading, setLoading] = useState(false);
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const [scannerOpen, setScannerOpen] = useState(false);
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
 
@@ -45,14 +43,14 @@ export default function TrackingScreen({ navigation }: Props) {
     setLoading(true);
 
     try {
-      const res = await fetchShipment(tracking); // includes offline fallback
+      const res = await fetchShipment(tracking);
       if (!res) {
         setError("No cached shipment available");
         return;
       }
 
       setShipment(res);
-      navigation.navigate("ShipmentDetails", { shipment: res });
+      if (onShipmentFound) onShipmentFound(res);
     } catch (err: any) {
       setError(err.message || "Failed to fetch");
     } finally {
@@ -72,7 +70,7 @@ export default function TrackingScreen({ navigation }: Props) {
     }
   }
 
-  // 📷 When barcode scanner returns data
+  // 📷 Barcode scanner callback
   function onScanned(code: string) {
     setScannerOpen(false);
     search(code);
@@ -80,7 +78,6 @@ export default function TrackingScreen({ navigation }: Props) {
 
   return (
     <View style={{ flex: 1, padding: 16 }}>
-      {/* Barcode scanner full-screen overlay */}
       {scannerOpen && (
         <View style={{ flex: 1 }}>
           <BarcodeScanner onScan={onScanned} />
@@ -97,7 +94,6 @@ export default function TrackingScreen({ navigation }: Props) {
         <>
           <TrackingInput onSearch={search} loading={loading} />
 
-          {/* 📷 Barcode button */}
           <TouchableOpacity
             style={styles.scanBtn}
             onPress={() => setScannerOpen(true)}
@@ -115,7 +111,6 @@ export default function TrackingScreen({ navigation }: Props) {
             </View>
           )}
 
-          {/* ❤️ Add to favorites */}
           {shipment && (
             <TouchableOpacity style={styles.favBtn} onPress={addToFavorites}>
               <Text style={styles.favBtnText}>⭐ Add to Favorites</Text>

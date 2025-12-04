@@ -1,32 +1,39 @@
 import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-
+import { Platform, View } from "react-native"; // or <div> if web
 import HomeScreen from "../screens/HomeScreen";
 import TrackingScreen from "../screens/TrackingScreen";
-import ShipmentDetailScreen from "../screens/ShipmentDetailsScreen";
-import MapScreen from "../screens/MapScreen"; // import if you have it
+import ShipmentDetailsScreen from "../screens/ShipmentDetailsScreen";
+import MapScreen from "../screens/MapScreen";
 
-import { RootStackParamList } from "../types"; // or define in this file
-import { Platform } from "react-native";
+import { Shipment } from "../types";
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+export default function App() {
+  const shipment: Shipment = {
+    trackingNumber: "123",
+    status: "In Transit",
+    expectedDelivery: "2025-12-05",
+    events: [
+      { id: "1", status: "Shipped", city: "New York", timestamp: "2025-12-01" },
+      {
+        id: "2",
+        status: "In Transit",
+        city: "Chicago",
+        timestamp: "2025-12-03",
+      },
+    ],
+  };
 
-export default function AppNavigator() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Tracking" component={TrackingScreen} />
-        <Stack.Screen
-          name="ShipmentDetails"
-          component={ShipmentDetailScreen}
-          options={{ title: "Shipment Getails" }}
-        />
-        {/* {Platform.OS !== "web" && (
-          <Stack.Screen name="Map" component={MapScreen} />
-        )} */}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <View style={{ flex: 1, padding: 20 }}>
+      <HomeScreen
+        welcomeMessage="Hello, User!"
+        onTrackShipment={() => {}}
+        onShipmentDetails={() => {}}
+        onMap={() => {}}
+      />
+      <TrackingScreen trackingNumber="123" />
+      <ShipmentDetailsScreen shipment={shipment} />
+      {/* {Platform.OS !== "web" && <MapScreen latitude={40} longitude={-70} />} */}
+    </View>
   );
 }

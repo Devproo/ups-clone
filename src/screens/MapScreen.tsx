@@ -1,13 +1,13 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import MapView, { Marker } from "react-native-maps";
-import { RootStackParamList } from "../types";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Map">;
+type MapScreenProps = {
+  latitude: number;
+  longitude: number;
+};
 
-export default function MapScreen({ route }: Props) {
-  const { latitude, longitude } = route.params;
+export default function MapScreen({ latitude, longitude }: MapScreenProps) {
   return (
     <View style={styles.container}>
       <MapView

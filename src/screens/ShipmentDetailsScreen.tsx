@@ -1,13 +1,14 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, FlatList } from "react-native";
 import React from "react";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { Shipment, ShipmentEvent, RootStackParamList } from "../types";
-import { FlatList } from "react-native-gesture-handler";
+import { Shipment, ShipmentEvent } from "../types";
 
-type Props = NativeStackScreenProps<RootStackParamList, "ShipmentDetails">;
+type ShipmentDetailsScreenProps = {
+  shipment: Shipment;
+};
 
-export default function ShipmentDetailScreen({ route }: Props) {
-  const { shipment } = route.params;
+export default function ShipmentDetailsScreen({
+  shipment,
+}: ShipmentDetailsScreenProps) {
   const renderEvent = ({ item }: { item: ShipmentEvent }) => (
     <View style={styles.event}>
       <Text style={styles.status}>{item.status}</Text>
